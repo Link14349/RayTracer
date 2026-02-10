@@ -11,8 +11,9 @@ list(APPEND CMAKE_PREFIX_PATH "/opt/homebrew")
 find_package(OpenGL REQUIRED)
 find_package(GLEW REQUIRED)
 find_package(glfw3 REQUIRED)
+find_package(glm CONFIG REQUIRED)
 
-add_executable(RayTracer main.cpp)
+add_executable(RayTracer main.cpp src/window.cpp)
 
 target_link_libraries(RayTracer 
     PRIVATE 
@@ -23,3 +24,4 @@ target_link_libraries(RayTracer
     "-framework IOKit"
     "-framework CoreVideo"
 )
+target_link_libraries(RayTracer PRIVATE glm::glm)

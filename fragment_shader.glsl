@@ -1,13 +1,25 @@
 #version 410 core
 out vec4 FragColor;
 uniform vec2 u_resolution;
-uniform float u_time;
+uniform sampler2D u_texture;
+
+uniform vec3 u_cameraPos;
+uniform mat3 transform;// 旋转变换矩阵
 
 struct Sphere {
     vec3 center;
     float radius;
     vec3 color;
+    float reflectivity;
 };
+
+vec2 getSphereUV(vec3 normal) {
+    // 使用反正切和反余弦函数求出极坐标
+    // normal 是交点相对于球心的法向量
+    float u = atan(normal.x, normal.z) / (2.0 * 3.1415926) + 0.5;
+    float v = asin(normal.y) / 3.1415926 + 0.5;
+    return vec2(u, -v);
+}
 
 float intersect(vec3 ro, vec3 rd, Sphere s) {
     vec3 oc = ro - s.center;
@@ -21,12 +33,13 @@ float intersect(vec3 ro, vec3 rd, Sphere s) {
 void main() {
     vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / u_resolution.y;
     
-    vec3 ro = vec3(0.0, 0.5, 4.0); // 射线起点
-    vec3 rd = normalize(vec3(uv, -1.2)); // 射线方向
+    vec3 ro = u_cameraPos; // 射线起点
+    vec3 rd = transform * normalize(vec3(uv, -1.2)); // 射线方向
+    // vec3 rd = normalize(vec3(uv, -sqrt(1.0 - dot(uv, uv)))); // 射线方向
 
     Sphere spheres[2];
-    spheres[0] = Sphere(vec3(sin(u_time)*1.5, 0.0, -1.0), 1.0, vec3(0.2, 0.2, 0.2));
-    spheres[1] = Sphere(vec3(0.0, -101.0, 0.0), 100.0, vec3(0.6, 0.8, 0.2));
+    spheres[0] = Sphere(vec3(0, 0.0, -1.0), 1.0, vec3(0.2, 0.2, 0.2), 0.01);
+    spheres[1] = Sphere(vec3(0.0, -101.0, 0.0), 100.0, vec3(0.2, 0.2, 0.2), 0.5);
 
     vec3 finalColor = vec3(0.0);
     vec3 reflectionWeight = vec3(1.0); // 反射权重（衰减）
@@ -47,20 +60,30 @@ void main() {
         if(hitIdx != -1) {
             vec3 pos = ro + tNear * rd;
             vec3 norm = normalize(pos - spheres[hitIdx].center);
-            vec3 lightDir = normalize(vec3(5.0, 5.0, 5.0));
+            vec3 objectColor;
+            if(hitIdx == 0) {
+                // 给 0 号球体贴图
+                vec2 texUV = getSphereUV(norm);
+                objectColor = texture(u_texture, texUV).rgb;
+            } else {
+                // 给 1 号球体（地面）用纯色
+                objectColor = spheres[hitIdx].color;
+            }
+
+            vec3 lightDir = normalize(vec3(10.0, 5.0, 0));
             
-            float diff = max(dot(norm, lightDir), 0.1);
+            float diff = max(dot(norm, lightDir), 0.05);
             
             // 混合当前颜色
-            finalColor += reflectionWeight * (spheres[hitIdx].color * diff);
+            finalColor += reflectionWeight * (objectColor * diff);
             
             // 更新射线：准备下一次反射
-            reflectionWeight *= 0.5;      // 每次反射能量减半
+            reflectionWeight *= spheres[hitIdx].reflectivity;      // 每次反射能量减半
             ro = pos + norm * 0.001;     // 偏移一点点，防止自相交
             rd = reflect(rd, norm);      // 计算反射向量
         } else {
             // 没击中物体，击中天空
-            finalColor += reflectionWeight * (vec3(0.5, 0.7, 0.9) - rd.y * 0.5);
+            finalColor += reflectionWeight * (vec3(0.2, 0.3, 0.7) - rd.y * 0.5);
             break; 
         }
     }

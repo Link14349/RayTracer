@@ -3,7 +3,7 @@
 
 class Camera {
 public:
-    Camera() : pos(0.0, 0.5, 4), phi(0), theta(0), psi(0) {}
+    Camera() : pos(0.0, 0.5, 4), phi(0), theta(0), psi(0) { }
 
     glm::mat2 rotatePsi() const {
         return glm::mat2(cos(psi), -sin(psi),

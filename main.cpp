@@ -17,22 +17,26 @@ int main() {
     window.registerEvent(Event(GLFW_KEY_W, [&camera](float dt) {
         glm::mat2 rot = camera.rotatePsi();
         camera.theta += omega * dt * rot[0][0];
-        camera.phi += omega * dt * rot[0][1];
+        camera.phi += omega * dt * rot[0][1] / cos(camera.theta);
+        camera.psi -= omega * dt * rot[0][1] * tan(camera.theta);
     }));
     window.registerEvent(Event(GLFW_KEY_S, [&camera](float dt) {
         glm::mat2 rot = camera.rotatePsi();
         camera.theta -= omega * dt * rot[0][0];
-        camera.phi -= omega * dt * rot[0][1];
+        camera.phi -= omega * dt * rot[0][1] / cos(camera.theta);
+        camera.psi += omega * dt * rot[0][1] * tan(camera.theta);
     }));
     window.registerEvent(Event(GLFW_KEY_A, [&camera](float dt) {
         glm::mat2 rot = camera.rotatePsi();
         camera.theta += omega * dt * rot[1][0];
-        camera.phi += omega * dt * rot[1][1];
+        camera.phi += omega * dt * rot[1][1] / cos(camera.theta);
+        camera.psi -= omega * dt * rot[0][1] * tan(camera.theta);
     }));
     window.registerEvent(Event(GLFW_KEY_D, [&camera](float dt) {
         glm::mat2 rot = camera.rotatePsi();
         camera.theta -= omega * dt * rot[1][0];
-        camera.phi -= omega * dt * rot[1][1];
+        camera.phi -= omega * dt * rot[1][1] / cos(camera.theta);
+        camera.psi += omega * dt * rot[0][1] * tan(camera.theta);
     }));
     window.registerEvent(Event(GLFW_KEY_Q, [&camera](float dt) {
         camera.psi -= omega * dt;

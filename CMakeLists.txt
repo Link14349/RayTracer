@@ -1,7 +1,14 @@
 cmake_minimum_required(VERSION 3.10)
-project(MacRayTracer)
+project(RayTracer)
 
 set(CMAKE_CXX_STANDARD 17)
+# 确保编译模式为 Debug
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Debug)
+endif()
+
+# 如果是 Apple 芯片，建议显式指定（可选）
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g")
 
 include_directories("./include/")
 

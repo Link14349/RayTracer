@@ -6,6 +6,7 @@ uniform sampler2D u_texture;
 uniform vec3 u_cameraPos;
 uniform mat3 transform;// 旋转变换矩阵
 
+
 struct Sphere {
     vec3 center;
     float radius;

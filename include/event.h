@@ -9,9 +9,9 @@ class Event {
 public:
     int key;
     int type;// PRESSED, RELEASED, REPEATED
-    std::function<void(float)> function;// function(deltaTime): deltaTime in seconds: 帧率间隔
+    std::function<void(float, float)> function;// function(deltaTime): deltaTime in seconds: 帧率间隔
 
-    Event(int key, std::function<void(float)> function, int type = GLFW_PRESS) : key(key), type(type), function(function) {}
+    Event(int key, std::function<void(float, float)> function, int type = GLFW_PRESS) : key(key), type(type), function(function) {}
 };
 
 #endif// __EVENT_H__

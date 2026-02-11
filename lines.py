@@ -5,7 +5,7 @@ import sys
 import re
 
 root = os.getcwd()
-shields = ["CMakeFiles", "cmake-build-debug", ".idea", ".git", "glad", "KHR", "glad.c", "stb_image.h"]
+shields = ["CMakeFiles", "cmake-build-debug", ".idea", ".git", "glad", "KHR", "glad.c", "stb_image.h", "stb_image_resize2.h"]
 lines = 0
 sizes = 0
 same = root

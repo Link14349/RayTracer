@@ -10,6 +10,7 @@
 
 #include "stb_image.h"
 
+#include <iostream>
 #include <stdexcept>
 #include <fstream>
 #include <vector>
@@ -28,6 +29,15 @@ private:
         unsigned int s = glCreateShader(type);
         glShaderSource(s, 1, &source, NULL);
         glCompileShader(s);
+        int success;
+        char infoLog[512];
+        glGetShaderiv(s, GL_COMPILE_STATUS, &success);
+
+        if (!success) {
+            // 2. 如果失败，获取详细错误日志
+            glGetShaderInfoLog(s, 512, NULL, infoLog);
+            std::cout << "ERROR::SHADER::COMPILATION_FAILED\n" << infoLog << std::endl;
+        }
         return s;
     };
 public:
@@ -41,9 +51,7 @@ public:
     ~Window();
 
     void activate();
-    void useScene(Scene* s) {
-        scene = s;
-    }
+    void useScene(Scene* s);
 private:
     static std::string readFile(const std::string& filePath) {
         std::ifstream file(filePath, std::ios::binary | std::ios::ate);
@@ -82,15 +90,18 @@ public:
     void registerEvent(const Event& e) {
         events.push_back(e);
     }
+    void registerUpdate(std::function<void(float, float)> func) {
+        updates.push_back(func);
+    }
 private:
     static inline const float vertices[18] = {
-    -1.0f,  1.0f, 0.0f,
-    -1.0f, -1.0f, 0.0f,
-     1.0f, -1.0f, 0.0f,
-    -1.0f,  1.0f, 0.0f,
-     1.0f, -1.0f, 0.0f,
-     1.0f,  1.0f, 0.0f
-};
+        -1.0f,  1.0f, 0.0f,
+        -1.0f, -1.0f, 0.0f,
+        1.0f, -1.0f, 0.0f,
+        -1.0f,  1.0f, 0.0f,
+        1.0f, -1.0f, 0.0f,
+        1.0f,  1.0f, 0.0f
+    };
     unsigned int VAO, VBO;
     unsigned int program;
     unsigned int vs;// vertex shader
@@ -104,6 +115,7 @@ private:
     // Camera* camera;
 
     std::vector<Event> events;
+    std::vector<std::function<void(float, float)> > updates;
 };
 
 #endif

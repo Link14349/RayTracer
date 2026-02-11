@@ -2,17 +2,23 @@
 out vec4 FragColor;
 uniform vec2 u_resolution;
 uniform sampler2D u_texture;
+uniform sampler2DArray u_textures;
+
+struct Sphere {
+    int textureId;
+    float radius;
+    float n;
+    float reflectivity;
+    vec3 pos;   // 自动对齐到 16 字节
+    vec3 euler; // 自动对齐到 16 字节
+    vec3 color; // 自动对齐到 16 字节
+};
+// layout(std430, binding = 0) buffer SceneData {
+//     Sphere spheres[];
+// };
 
 uniform vec3 u_cameraPos;
 uniform mat3 transform;// 旋转变换矩阵
-
-
-struct Sphere {
-    vec3 center;
-    float radius;
-    vec3 color;
-    float reflectivity;
-};
 
 vec2 getSphereUV(vec3 normal) {
     // 使用反正切和反余弦函数求出极坐标
@@ -22,8 +28,8 @@ vec2 getSphereUV(vec3 normal) {
     return vec2(u, -v);
 }
 
-float intersect(vec3 ro, vec3 rd, Sphere s) {
-    vec3 oc = ro - s.center;
+float intersectSphere(vec3 ro, vec3 rd, Sphere s) {
+    vec3 oc = ro - s.pos;
     float b = dot(oc, rd);
     float c = dot(oc, oc) - s.radius * s.radius;
     float h = b * b - c;
@@ -39,8 +45,11 @@ void main() {
     // vec3 rd = normalize(vec3(uv, -sqrt(1.0 - dot(uv, uv)))); // 射线方向
 
     Sphere spheres[2];
-    spheres[0] = Sphere(vec3(0, 0.0, -1.0), 1.0, vec3(0.2, 0.2, 0.2), 0.01);
-    spheres[1] = Sphere(vec3(0.0, -101.0, 0.0), 100.0, vec3(0.2, 0.2, 0.2), 0.5);
+    spheres[0] = Sphere(0, 1.0, -1, 0, vec3(0, 0.0, -1.0), vec3(0, 0, 0), vec3(0.2, 0.2, 0.2));
+    spheres[1] = Sphere(0, 100.0, -1, 0.5, vec3(0.0, -101.0, 0.0), vec3(0, 0, 0), vec3(0.2, 0.2, 0.2));
+
+    int sphereLen = 2;
+    // int sphereLen = spheres.length();
 
     vec3 finalColor = vec3(0.0);
     vec3 reflectionWeight = vec3(1.0); // 反射权重（衰减）
@@ -50,8 +59,8 @@ void main() {
         float tNear = 1e10;
         int hitIdx = -1;
 
-        for(int i = 0; i < 2; i++) {
-            float t = intersect(ro, rd, spheres[i]);
+        for(int i = 0; i < sphereLen; i++) {
+            float t = intersectSphere(ro, rd, spheres[i]);
             if(t > 0.0 && t < tNear) {
                 tNear = t;
                 hitIdx = i;
@@ -60,15 +69,13 @@ void main() {
 
         if(hitIdx != -1) {
             vec3 pos = ro + tNear * rd;
-            vec3 norm = normalize(pos - spheres[hitIdx].center);
+            vec3 norm = normalize(pos - spheres[hitIdx].pos);
             vec3 objectColor;
-            if(hitIdx == 0) {
-                // 给 0 号球体贴图
+            if (spheres[hitIdx].textureId == -1) {
+                objectColor = spheres[hitIdx].color;
+            } else {
                 vec2 texUV = getSphereUV(norm);
                 objectColor = texture(u_texture, texUV).rgb;
-            } else {
-                // 给 1 号球体（地面）用纯色
-                objectColor = spheres[hitIdx].color;
             }
 
             vec3 lightDir = normalize(vec3(10.0, 5.0, 0));

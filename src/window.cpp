@@ -1,6 +1,6 @@
 #include "window.h"
-#define STB_IMAGE_IMPLEMENTATION
-#include "stb_image.h"
+#include "texture.h"
+#include "scene.h"
 
 Window::Window(int w, int h, const char* t) : width(w), height(h), title(t) {
         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
@@ -37,7 +37,7 @@ void Window::activate() {
     glBindTexture(GL_TEXTURE_2D, textureID);
 
     int width, height, nrChannels;
-    unsigned char *data = stbi_load("../image/earth.jpg", &width, &height, &nrChannels, 0);
+    unsigned char *data = stbi_load("./image/earth.jpg", &width, &height, &nrChannels, 0);
     if (data) {
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
         glGenerateMipmap(GL_TEXTURE_2D);
@@ -69,17 +69,21 @@ void Window::activate() {
         glUniform1i(glGetUniformLocation(program, "u_texture"), 0);
         glUniform2f(glGetUniformLocation(program, "u_resolution"), (float)width, (float)height);
 
-        glUniform3f(glGetUniformLocation(program, "u_cameraPos"), camera->pos.x, camera->pos.y, camera->pos.z);
+        glUniform3f(glGetUniformLocation(program, "u_cameraPos"), scene->camera->pos.x, scene->camera->pos.y, scene->camera->pos.z);
         GLint matrixLoc = glGetUniformLocation(program, "transform");
         glUniformMatrix3fv(
             matrixLoc,          // Uniform 变量的位置
             1,                  // 矩阵的数量（只传一个就填 1）
             GL_FALSE,           // 是否转置。GLM 是列主序，GLSL 也是，所以填 GL_FALSE
-            glm::value_ptr(camera->transform()) // 数据的首地址
+            glm::value_ptr(scene->camera->transform()) // 数据的首地址
         );
 
         glBindVertexArray(VAO);
         glDrawArrays(GL_TRIANGLES, 0, 6);
         glfwSwapBuffers(window);
     }
+}
+
+Window::~Window(){
+    // delete manager;
 }

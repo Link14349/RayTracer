@@ -8,6 +8,8 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+#include "stb_image.h"
+
 #include <stdexcept>
 #include <fstream>
 #include <vector>
@@ -15,7 +17,12 @@
 #include "camera.h"
 #include "event.h"
 
+class Texture;
+class TextureManager;
+class Scene;
+
 class Window {
+    friend class Scene;
 private:
     static unsigned int compileShader(unsigned int type, const char* source) {
         unsigned int s = glCreateShader(type);
@@ -31,8 +38,12 @@ public:
         glfwTerminate();
     }
     Window(int w, int h, const char* t);
+    ~Window();
 
     void activate();
+    void useScene(Scene* s) {
+        scene = s;
+    }
 private:
     static std::string readFile(const std::string& filePath) {
         std::ifstream file(filePath, std::ios::binary | std::ios::ate);
@@ -64,9 +75,9 @@ public:
         compileFragmentShader(readFile(fs_path).c_str());
         glLinkProgram(program);
     }
-    void bindCamera(Camera* cam) {
-        camera = cam;
-    }
+    // void bindCamera(Camera* cam) {
+    //     camera = cam;
+    // }
 
     void registerEvent(const Event& e) {
         events.push_back(e);
@@ -85,10 +96,12 @@ private:
     unsigned int vs;// vertex shader
     unsigned int fs;// fragment shader
 
+    Scene* scene;
+
     int width, height;
     const char* title;
     GLFWwindow* window;
-    Camera* camera;
+    // Camera* camera;
 
     std::vector<Event> events;
 };

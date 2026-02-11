@@ -20,7 +20,7 @@ find_package(GLEW REQUIRED)
 find_package(glfw3 REQUIRED)
 find_package(glm CONFIG REQUIRED)
 
-add_executable(RayTracer main.cpp src/window.cpp)
+add_executable(RayTracer main.cpp src/window.cpp src/texture.cpp src/stb_impl.cpp)
 
 target_link_libraries(RayTracer 
     PRIVATE 

@@ -3,58 +3,29 @@
 
 #include "window.h"
 #include "rk4.h"
+#include "object.h"
+#include "scene.h"
 
 float v = 1.0f;
 float omega = 0.5f;
 
-class Dir {
-public:
-    Dir(float t = 0, float p = 0, float ps = 0, float dt = 0, float dp = 0, float dps = 0) : phi(p), theta(t), psi(ps), dphi(dp), dtheta(dt), dpsi(dps) {} 
-    float theta, phi, psi;
-    float dtheta, dphi, dpsi;
-    float max() {
-        return std::max(std::max(std::max(dphi, dtheta), dpsi), std::max(std::max(phi, theta), psi));
-    }
-    Dir operator*(float k) const {
-        return Dir(theta * k, phi * k, psi * k, dtheta * k, dphi * k, dpsi * k);
-    }
-    Dir operator+(const Dir& dir) const {
-        return Dir(theta + dir.theta, phi + dir.phi, psi + dir.psi, dtheta + dir.dtheta, dphi + dir.dphi, dpsi + dir.dpsi);
-    }
-    Dir operator/(const Dir& dir) const {
-        return Dir(theta / dir.theta, phi / dir.phi, psi / dir.psi, dtheta / dir.dtheta, dphi / dir.dphi, dpsi / dir.dpsi);
-    }
-    Dir& operator+=(const Dir& dir) {
-        theta += dir.theta;
-        phi += dir.phi;
-        psi += dir.psi;
-        dtheta += dir.dtheta;
-        dphi += dir.dphi;
-        dpsi += dir.dpsi;
-        return *this;
-    }
-};
-
-Dir operator*(float k, const Dir& dir) {
-    return Dir(dir.theta * k, dir.phi * k, dir.psi * k, dir.dtheta * k, dir.dphi * k, dir.dpsi * k);
-}
-
-RK4<Dir> rk4([](const Dir& dir, float t) {
-    float c = cos(dir.psi), s = sin(dir.psi);
-    Dir state(dir.dtheta, dir.dphi, -sin(dir.theta) * dir.dphi);
-    state.dtheta = -state.psi * cos(dir.theta) * dir.dphi;
-    state.dphi = state.dpsi * dir.dtheta / cos(dir.theta) + tan(dir.theta) * dir.dtheta * dir.dphi;
-    return state;
-});
+// Sphere spheres[2];
+// spheres[0] = Sphere(-1, 1.0, -1, 0, vec3(0, 0.0, -1.0), vec3(0, 0, 0), vec3(0.2, 0.2, 0.2));
+// spheres[1] = Sphere(-1, 100.0, -1, 0.5, vec3(0.0, -101.0, 0.0), vec3(0, 0, 0), vec3(0.2, 0.2, 0.2));
 
 int main() {
     if (!Window::init()) return -1;
 
     Window window(800, 600, "Ray Tracing");
-    Camera camera;
-    window.bindCamera(&camera);
-    window.compileShaders("../vertex_shader.glsl", "../fragment_shader.glsl");
+    window.compileShaders("./vertex_shader.glsl", "./fragment_shader.glsl");
 
+    Scene scene;
+    Camera camera;
+    scene.bindCamera(&camera);
+    window.useScene(&scene);
+
+    // 加载纹理
+    Texture* earthTexture = scene.addTexture("./image/earth.jpg");
     window.registerEvent(Event(GLFW_KEY_W, [&camera](float dt) {
         glm::mat2 rot = camera.rotatePsi();
         // Dir dir(camera.theta, camera.phi, camera.psi, omega * rot[0][0], omega * rot[0][1] / cos(camera.theta), 0);
